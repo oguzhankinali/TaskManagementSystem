@@ -1,8 +1,9 @@
-
 using Business.Interfaces;
 using Business.Services;
 using Core.Interfaces;
+using DataAccess.Contexts;
 using DataAccess.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace API
 {
@@ -11,11 +12,16 @@ namespace API
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.Services.AddDbContext()
-            builder.Services.AddScoped<ITaskRepository, EfTaskRepository>();
-            builder.Services.AddScoped<ITaskService, TaskManager>();
 
-            // Add services to the container.
+            // 1. Veritabanı (AppDbContext) Kaydı
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // 2. DataAccess Katmanı Kaydı
+            builder.Services.AddScoped<ITaskRepository, EfTaskRepository>();
+
+            // 3. Business Katmanı Kaydı
+            builder.Services.AddScoped<ITaskService, TaskManager>();
 
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
@@ -23,7 +29,7 @@ namespace API
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // HTTP Request Pipeline (Middleware)
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -31,13 +37,16 @@ namespace API
             }
 
             app.UseHttpsRedirection();
-
             app.UseAuthorization();
-
-
             app.MapControllers();
 
             app.Run();
-        }
+            
+    }
     }
 }
+
+
+
+
+
