@@ -1,5 +1,4 @@
-﻿using Business.Interfaces;
-using Core.Entities;
+﻿using Core.Entities;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -91,33 +90,3 @@ namespace Business.Services
         }
     }
 }
-
-
-
-
-
-namespace m 
-{
-    public class X
-    {
-        
-    }
-}
-namespace m 
-{
-    public class Y
-    {
-
-    }
-}
-namespace a
-{
-       namespace m { 
-        public class Z
-        {
-
-        }
-        }
-
-}
-m.

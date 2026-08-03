@@ -1,4 +1,4 @@
-﻿using Business.Interfaces;
+﻿using Core.Interfaces;
 using Core.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -31,6 +31,7 @@ namespace API.Controllers
         [HttpPost]
         public IActionResult CreateTask(TaskItem task)
         {
+            task.CreatedAt = DateTime.UtcNow; 
             _taskService.Add(task);
             return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
         }
