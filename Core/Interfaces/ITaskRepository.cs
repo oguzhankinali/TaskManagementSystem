@@ -9,10 +9,12 @@ namespace Core.Interfaces
 {
     public interface ITaskRepository
     {
-        TaskItem GetById(int id);
-        List<TaskItem> GetAll();
-        void Add(TaskItem task);
+        Task<TaskItem?> GetByIdAsync(int id);
+        Task<List<TaskItem>> GetAllAsync();
+        Task AddAsync(TaskItem task);
         void Update(TaskItem task);
-        void Delete(int id);
+        void Delete(TaskItem task);
+
+        Task SaveChangesAsync();
     }
 }

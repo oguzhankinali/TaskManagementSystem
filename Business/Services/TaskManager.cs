@@ -21,7 +21,7 @@ namespace Business.Services
             _mapper = mapper;
         }
 
-        public void Add(TaskCreateDto taskCreateDto)
+        public async Task AddAsync(TaskCreateDto taskCreateDto)
         {
             var task = _mapper.Map<TaskItem>(taskCreateDto);
             if (task == null)
@@ -39,42 +39,43 @@ namespace Business.Services
                 throw new Exception("Görev başlığı en az 3 karakter olmalıdır!");
             }
 
-            _taskRepository.Add(task);
+            await _taskRepository.AddAsync(task);
+            await _taskRepository.SaveChangesAsync();
         }
 
-        public void Delete(int id)
+        public async Task DeleteAsync(int id)
         {
             if (id <= 0)
             {
                 throw new Exception("Geçersiz Görev ID bilgisi!");
             }
-            var existingTask = _taskRepository.GetById(id);
+            var existingTask = await _taskRepository.GetByIdAsync(id);
             if (existingTask == null)
             {
                 throw new Exception("Silinmek istenen görev sistemde bulunamadı!");
             }
-            _taskRepository.Delete(id);
+             _taskRepository.Delete(existingTask);
         }
 
-        public List<TaskResponseDto> GetAll()
+        public async Task<List<TaskResponseDto>> GetAllAsync()
         {
-            var tasks = _taskRepository.GetAll();
+            var tasks = await _taskRepository.GetAllAsync();
             return _mapper.Map<List<TaskResponseDto>>(tasks);
         }
 
-        public TaskResponseDto GetById(int id)
+        public async Task<TaskResponseDto?> GetByIdAsync(int id)
         {
             if(id<=0)
                 throw new Exception("Geçersiz Görev ID bilgisi!");
-            var task = _taskRepository.GetById(id);
+            var task = await _taskRepository.GetByIdAsync(id);
             if (task == null)
                 throw new Exception("Geçersiz Görev ID bilgisi!");
             return _mapper.Map<TaskResponseDto>(task);
         }
 
-        public void Update(int id, TaskUpdateDto taskUpdateDto)
+        public async Task UpdateAsync(int id, TaskUpdateDto taskUpdateDto)
         {
-            var existingTask = _taskRepository.GetById(id);
+            var existingTask = await _taskRepository.GetByIdAsync(id);
 
             if (taskUpdateDto == null || id <= 0)
             {
@@ -89,10 +90,10 @@ namespace Business.Services
             {
                 throw new Exception("Görev başlığı boş bırakılamaz!");
             }
+
             _mapper.Map(taskUpdateDto, existingTask);
 
-
-            _taskRepository.Update(existingTask);
+             _taskRepository.Update(existingTask);
         }
     }
 }

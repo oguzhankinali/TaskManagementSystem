@@ -17,35 +17,39 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetAllTasks()
+        public async Task<IActionResult> GetAllTasks()
         {
-            var tasks = _taskService.GetAll();
+            var tasks = await _taskService.GetAllAsync();
             return Ok(tasks);
         }
 
         [HttpGet("{id:int}")]
-        public IActionResult GetTaskById([FromRoute(Name = "id")] int id)
+        public async Task<IActionResult> GetTaskById([FromRoute(Name = "id")] int id)
         {
-            var task = _taskService.GetById(id);
-            return Ok(task);
+            var task = await _taskService.GetByIdAsync(id);
+            if (task == null)
+            {
+                return NotFound("Görev bulunamadı."); 
+            }
+            return Ok(task); 
         }
         [HttpPost]
-        public IActionResult CreateTask(TaskCreateDto taskCreateDto)
+        public async Task<IActionResult> CreateTask(TaskCreateDto taskCreateDto)
         {
-            _taskService.Add(taskCreateDto);
+            await _taskService.AddAsync(taskCreateDto);
             return Ok("Görev başarıyla eklendi.");
         }
         [HttpPut("{id:int}")]
-        public IActionResult UpdateTask([FromRoute(Name = "id")] int id, TaskUpdateDto taskUpdateDto)
+        public async Task<IActionResult> UpdateTask([FromRoute(Name = "id")] int id, TaskUpdateDto taskUpdateDto)
         {
-            _taskService.Update(id, taskUpdateDto);
-            return Ok(taskUpdateDto);
+            await _taskService.UpdateAsync(id, taskUpdateDto);
+            return NoContent();
         }
 
         [HttpDelete("{id:int}")]
-        public IActionResult DeleteTask(int id)
+        public async Task<IActionResult> DeleteTask(int id)
         {
-            _taskService.Delete(id);
+            await _taskService.DeleteAsync(id);
             return Ok();
         }
     }

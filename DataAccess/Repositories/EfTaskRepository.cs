@@ -1,6 +1,7 @@
 ﻿using Core.Entities;
 using Core.Interfaces;
 using DataAccess.Contexts;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,40 +17,36 @@ namespace DataAccess.Repositories
         {
             _context = context;
         }
-        public void Add(TaskItem task)
+        public async Task AddAsync(TaskItem task)
         {
-            _context.Tasks.Add(task);
-            _context.SaveChanges();
+            await _context.Tasks.AddAsync(task);
         }
 
-        public void Delete(int id)
-        {
-            var task = _context.Tasks.Find(id);
-            if(task != null)
-            {
+        public void Delete(TaskItem task)
+        {            
                 _context.Tasks.Remove(task);
-                _context.SaveChanges();
-            }
-
         }
 
-        public List<TaskItem> GetAll()
+        public async Task<List<TaskItem>> GetAllAsync()
         {
-            var tasks = _context.Tasks.ToList();
+            var tasks = await _context.Tasks.ToListAsync();
             return tasks;
         }
 
-        public TaskItem GetById(int id)
+        public async Task<TaskItem?> GetByIdAsync(int id)
         {
-            var task = _context.Tasks.Find(id);
+            var task = await _context.Tasks.FindAsync(id);
             return task;
         }
 
-        public void Update(TaskItem task)
+        public  void Update(TaskItem task)
         {
-            _context.Tasks.Update(task);
-            _context.SaveChanges();
-
+             _context.Tasks.Update(task);
         }
+        public async Task SaveChangesAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
+
     }
 }

@@ -10,10 +10,10 @@ namespace Core.Interfaces
 {
     public interface ITaskService
     {
-        TaskResponseDto GetById(int id);
-        List<TaskResponseDto> GetAll();
-        void Add(TaskCreateDto taskCreateDto);
-        void Update(int id, TaskUpdateDto taskUpdateDto);
-        void Delete(int id);
+        Task<List<TaskResponseDto>> GetAllAsync();
+        Task<TaskResponseDto?> GetByIdAsync(int id);
+        Task AddAsync(TaskCreateDto taskCreateDto);
+        Task UpdateAsync(int id, TaskUpdateDto taskUpdateDto);
+        Task DeleteAsync(int id);
     }
 }
