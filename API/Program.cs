@@ -1,4 +1,4 @@
-using Business.Interfaces;
+using Business.Mapping;
 using Business.Services;
 using Core.Interfaces;
 using DataAccess.Contexts;
@@ -22,6 +22,7 @@ namespace API
 
             // 3. Business Katmanı Kaydı
             builder.Services.AddScoped<ITaskService, TaskManager>();
+            builder.Services.AddAutoMapper(typeof(TaskMappingProfile).Assembly);
 
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();

@@ -1,4 +1,5 @@
-﻿using Core.Entities;
+﻿using Core.DTOs;
+using Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,10 +10,10 @@ namespace Core.Interfaces
 {
     public interface ITaskService
     {
-        TaskItem GetById(int id);
-        List<TaskItem> GetAll();
-        void Add(TaskItem task);
-        void Update(TaskItem task);
+        TaskResponseDto GetById(int id);
+        List<TaskResponseDto> GetAll();
+        void Add(TaskCreateDto taskCreateDto);
+        void Update(int id, TaskUpdateDto taskUpdateDto);
         void Delete(int id);
     }
 }

@@ -2,6 +2,7 @@
 using Core.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Core.DTOs;
 
 namespace API.Controllers
 {
@@ -29,17 +30,16 @@ namespace API.Controllers
             return Ok(task);
         }
         [HttpPost]
-        public IActionResult CreateTask(TaskItem task)
+        public IActionResult CreateTask(TaskCreateDto taskCreateDto)
         {
-            task.CreatedAt = DateTime.UtcNow; 
-            _taskService.Add(task);
-            return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
+            _taskService.Add(taskCreateDto);
+            return Ok("Görev başarıyla eklendi.");
         }
         [HttpPut("{id:int}")]
-        public IActionResult UpdateTask(TaskItem task)
+        public IActionResult UpdateTask([FromRoute(Name = "id")] int id, TaskUpdateDto taskUpdateDto)
         {
-            _taskService.Update(task);
-            return Ok(task);
+            _taskService.Update(id, taskUpdateDto);
+            return Ok(taskUpdateDto);
         }
 
         [HttpDelete("{id:int}")]

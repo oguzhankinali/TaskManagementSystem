@@ -1,4 +1,6 @@
-﻿using Core.Entities;
+﻿using AutoMapper;
+using Core.DTOs;
+using Core.Entities;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -12,14 +14,16 @@ namespace Business.Services
     public class TaskManager : ITaskService
     {
         private readonly ITaskRepository _taskRepository;
-        public TaskManager (ITaskRepository taskRepository)
+        private readonly IMapper _mapper;
+        public TaskManager (ITaskRepository taskRepository, IMapper mapper)
         {
             _taskRepository = taskRepository;
-
+            _mapper = mapper;
         }
 
-        public void Add(TaskItem task)
+        public void Add(TaskCreateDto taskCreateDto)
         {
+            var task = _mapper.Map<TaskItem>(taskCreateDto);
             if (task == null)
             {
                 throw new Exception("Eklenecek görev verisi boş olamaz!");
@@ -27,12 +31,12 @@ namespace Business.Services
 
             if (string.IsNullOrWhiteSpace(task.Title))
             {
-                throw new Exception("İş Kuralı İhlali: Görev başlığı boş bırakılamaz!");
+                throw new Exception("Görev başlığı boş bırakılamaz!");
             }
 
             if (task.Title.Length < 3)
             {
-                throw new Exception("İş Kuralı İhlali: Görev başlığı en az 3 karakter olmalıdır!");
+                throw new Exception("Görev başlığı en az 3 karakter olmalıdır!");
             }
 
             _taskRepository.Add(task);
@@ -52,41 +56,43 @@ namespace Business.Services
             _taskRepository.Delete(id);
         }
 
-        public List<TaskItem> GetAll()
+        public List<TaskResponseDto> GetAll()
         {
-           var tasks = _taskRepository.GetAll();
-            return tasks ?? new List<TaskItem>();
+            var tasks = _taskRepository.GetAll();
+            return _mapper.Map<List<TaskResponseDto>>(tasks);
         }
 
-        public TaskItem GetById(int id)
+        public TaskResponseDto GetById(int id)
         {
             if(id<=0)
                 throw new Exception("Geçersiz Görev ID bilgisi!");
             var task = _taskRepository.GetById(id);
             if (task == null)
                 throw new Exception("Geçersiz Görev ID bilgisi!");
-            return task;
+            return _mapper.Map<TaskResponseDto>(task);
         }
 
-        public void Update(TaskItem task)
+        public void Update(int id, TaskUpdateDto taskUpdateDto)
         {
-            if (task == null || task.Id <= 0)
+            var existingTask = _taskRepository.GetById(id);
+
+            if (taskUpdateDto == null || id <= 0)
             {
                 throw new Exception("Güncellenecek geçerli bir görev bulunamadı.");
             }
-
-            var existingTask = _taskRepository.GetById(task.Id);
             if (existingTask == null)
             {
                 throw new Exception("Güncellenmek istenen görev veritabanında kayıtlı değil!");
             }
 
-            if (string.IsNullOrWhiteSpace(task.Title))
+            if (string.IsNullOrWhiteSpace(taskUpdateDto.Title))
             {
                 throw new Exception("Görev başlığı boş bırakılamaz!");
             }
+            _mapper.Map(taskUpdateDto, existingTask);
 
-            _taskRepository.Update(task);
+
+            _taskRepository.Update(existingTask);
         }
     }
 }
