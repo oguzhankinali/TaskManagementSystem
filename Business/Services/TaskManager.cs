@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Core.DTOs;
 using Core.Entities;
+using Core.Exceptions;
 using Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -52,9 +53,10 @@ namespace Business.Services
             var existingTask = await _taskRepository.GetByIdAsync(id);
             if (existingTask == null)
             {
-                throw new Exception("Silinmek istenen görev sistemde bulunamadı!");
+                throw new NotFoundException("Silinmek istenen görev veritabanında bulunamadı.");
             }
              _taskRepository.Delete(existingTask);
+            await _taskRepository.SaveChangesAsync();
         }
 
         public async Task<List<TaskResponseDto>> GetAllAsync()
@@ -69,21 +71,22 @@ namespace Business.Services
                 throw new Exception("Geçersiz Görev ID bilgisi!");
             var task = await _taskRepository.GetByIdAsync(id);
             if (task == null)
-                throw new Exception("Geçersiz Görev ID bilgisi!");
+                throw new NotFoundException("Görev bulunamadı.");
             return _mapper.Map<TaskResponseDto>(task);
         }
 
         public async Task UpdateAsync(int id, TaskUpdateDto taskUpdateDto)
         {
-            var existingTask = await _taskRepository.GetByIdAsync(id);
 
             if (taskUpdateDto == null || id <= 0)
             {
                 throw new Exception("Güncellenecek geçerli bir görev bulunamadı.");
             }
+            var existingTask = await _taskRepository.GetByIdAsync(id);
+
             if (existingTask == null)
             {
-                throw new Exception("Güncellenmek istenen görev veritabanında kayıtlı değil!");
+                throw new NotFoundException("Görev bulunamadı.");
             }
 
             if (string.IsNullOrWhiteSpace(taskUpdateDto.Title))
@@ -91,9 +94,11 @@ namespace Business.Services
                 throw new Exception("Görev başlığı boş bırakılamaz!");
             }
 
-            _mapper.Map(taskUpdateDto, existingTask);
+
+             _mapper.Map(taskUpdateDto, existingTask);
 
              _taskRepository.Update(existingTask);
+            await _taskRepository.SaveChangesAsync();
         }
     }
 }

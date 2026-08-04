@@ -40,7 +40,7 @@ namespace API
             app.UseHttpsRedirection();
             app.UseAuthorization();
             app.MapControllers();
-
+            app.UseMiddleware<API.Middlewares.ExceptionMiddleware>();
             app.Run();
             
     }
