@@ -1,6 +1,8 @@
+using Business;
 using Business.Mapping;
 using Business.Services;
 using Core.Interfaces;
+using DataAccess;
 using DataAccess.Contexts;
 using DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -14,18 +16,12 @@ namespace API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // 1. Veritabanı (AppDbContext) Kaydı
-            builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // 2. DataAccess Katmanı Kaydı
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            // 3. Business Katmanı Kaydı
-            builder.Services.AddScoped<ITaskService, TaskManager>();
-            builder.Services.AddAutoMapper(cfg =>
-            {
-                cfg.AddProfile<TaskMappingProfile>();
-            });
+            builder.Services.AddDataAccessServices(builder.Configuration);
+            builder.Services.AddBusinessServices();
+
+            
+
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
