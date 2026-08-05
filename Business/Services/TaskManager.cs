@@ -3,6 +3,7 @@ using Core.DTOs;
 using Core.Entities;
 using Core.Exceptions;
 using Core.Interfaces;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,30 +16,24 @@ namespace Business.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        public TaskManager (IUnitOfWork unitOfWork, IMapper mapper)
+        private readonly IValidator<TaskCreateDto> _createValidator;
+        private readonly IValidator<TaskUpdateDto> _updateValidator;
+        public TaskManager (IUnitOfWork unitOfWork, IMapper mapper, IValidator<TaskCreateDto> createValidator, IValidator<TaskUpdateDto> updateValidator)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
         }
 
         public async Task AddAsync(TaskCreateDto taskCreateDto)
         {
+            var validationResult = await _createValidator.ValidateAsync(taskCreateDto);
+            if (!validationResult.IsValid)
+            {
+                throw new ValidationException(validationResult.Errors);
+            }
             var task = _mapper.Map<TaskItem>(taskCreateDto);
-            if (task == null)
-            {
-                throw new Exception("Eklenecek görev verisi boş olamaz!");
-            }
-
-            if (string.IsNullOrWhiteSpace(task.Title))
-            {
-                throw new Exception("Görev başlığı boş bırakılamaz!");
-            }
-
-            if (task.Title.Length < 3)
-            {
-                throw new Exception("Görev başlığı en az 3 karakter olmalıdır!");
-            }
-
             await _unitOfWork.Tasks.AddAsync(task);
             await _unitOfWork.SaveChangesAsync();
         }
@@ -77,9 +72,14 @@ namespace Business.Services
         public async Task UpdateAsync(int id, TaskUpdateDto taskUpdateDto)
         {
 
-            if (taskUpdateDto == null || id <= 0)
+            if ( id <= 0)
             {
                 throw new Exception("Güncellenecek geçerli bir görev bulunamadı.");
+            }
+            var validationResult = await _updateValidator.ValidateAsync(taskUpdateDto);
+            if (!validationResult.IsValid)
+            {
+                throw new ValidationException(validationResult.Errors);
             }
             var existingTask = await _unitOfWork.Tasks.GetByIdAsync(id);
 

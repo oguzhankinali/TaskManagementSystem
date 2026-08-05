@@ -1,5 +1,7 @@
 ﻿using Business.Mapping;
+using FluentValidation;
 using Business.Services;
+using Business.ValidationRules;
 using Core.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -20,6 +22,7 @@ namespace Business
             {
                 cfg.AddProfile<TaskMappingProfile>();
             });
+            services.AddValidatorsFromAssemblyContaining<TaskCreateDtoValidator>();
             return services;
         }
     }
