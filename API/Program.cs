@@ -4,6 +4,7 @@ using Core.Interfaces;
 using DataAccess.Contexts;
 using DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace API
 {
@@ -18,12 +19,13 @@ namespace API
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             // 2. DataAccess Katmanı Kaydı
-            builder.Services.AddScoped<ITaskRepository, EfTaskRepository>();
-
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             // 3. Business Katmanı Kaydı
             builder.Services.AddScoped<ITaskService, TaskManager>();
-            builder.Services.AddAutoMapper(typeof(TaskMappingProfile).Assembly);
-
+            builder.Services.AddAutoMapper(cfg =>
+            {
+                cfg.AddProfile<TaskMappingProfile>();
+            });
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();

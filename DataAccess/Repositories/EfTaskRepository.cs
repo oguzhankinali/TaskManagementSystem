@@ -43,10 +43,7 @@ namespace DataAccess.Repositories
         {
              _context.Tasks.Update(task);
         }
-        public async Task SaveChangesAsync()
-        {
-            await _context.SaveChangesAsync();
-        }
+        
 
     }
 }

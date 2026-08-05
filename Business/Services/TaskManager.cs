@@ -3,7 +3,6 @@ using Core.DTOs;
 using Core.Entities;
 using Core.Exceptions;
 using Core.Interfaces;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,11 +13,11 @@ namespace Business.Services
 {
     public class TaskManager : ITaskService
     {
-        private readonly ITaskRepository _taskRepository;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
-        public TaskManager (ITaskRepository taskRepository, IMapper mapper)
+        public TaskManager (IUnitOfWork unitOfWork, IMapper mapper)
         {
-            _taskRepository = taskRepository;
+            _unitOfWork = unitOfWork;
             _mapper = mapper;
         }
 
@@ -40,8 +39,8 @@ namespace Business.Services
                 throw new Exception("Görev başlığı en az 3 karakter olmalıdır!");
             }
 
-            await _taskRepository.AddAsync(task);
-            await _taskRepository.SaveChangesAsync();
+            await _unitOfWork.Tasks.AddAsync(task);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(int id)
@@ -50,18 +49,18 @@ namespace Business.Services
             {
                 throw new Exception("Geçersiz Görev ID bilgisi!");
             }
-            var existingTask = await _taskRepository.GetByIdAsync(id);
+            var existingTask = await _unitOfWork.Tasks.GetByIdAsync(id);
             if (existingTask == null)
             {
                 throw new NotFoundException("Silinmek istenen görev veritabanında bulunamadı.");
             }
-             _taskRepository.Delete(existingTask);
-            await _taskRepository.SaveChangesAsync();
+            _unitOfWork.Tasks.Delete(existingTask);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task<List<TaskResponseDto>> GetAllAsync()
         {
-            var tasks = await _taskRepository.GetAllAsync();
+            var tasks = await _unitOfWork.Tasks.GetAllAsync();
             return _mapper.Map<List<TaskResponseDto>>(tasks);
         }
 
@@ -69,7 +68,7 @@ namespace Business.Services
         {
             if(id<=0)
                 throw new Exception("Geçersiz Görev ID bilgisi!");
-            var task = await _taskRepository.GetByIdAsync(id);
+            var task = await _unitOfWork.Tasks.GetByIdAsync(id);
             if (task == null)
                 throw new NotFoundException("Görev bulunamadı.");
             return _mapper.Map<TaskResponseDto>(task);
@@ -82,7 +81,7 @@ namespace Business.Services
             {
                 throw new Exception("Güncellenecek geçerli bir görev bulunamadı.");
             }
-            var existingTask = await _taskRepository.GetByIdAsync(id);
+            var existingTask = await _unitOfWork.Tasks.GetByIdAsync(id);
 
             if (existingTask == null)
             {
@@ -97,8 +96,8 @@ namespace Business.Services
 
              _mapper.Map(taskUpdateDto, existingTask);
 
-             _taskRepository.Update(existingTask);
-            await _taskRepository.SaveChangesAsync();
+            _unitOfWork.Tasks.Update(existingTask);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

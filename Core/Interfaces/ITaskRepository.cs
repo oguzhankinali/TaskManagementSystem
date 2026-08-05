@@ -15,6 +15,5 @@ namespace Core.Interfaces
         void Update(TaskItem task);
         void Delete(TaskItem task);
 
-        Task SaveChangesAsync();
     }
 }
